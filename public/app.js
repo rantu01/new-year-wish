@@ -2,18 +2,28 @@
 /* Happy New Year Wish Cards — frontend (no build step, no dependencies). */
 
 const $ = (sel) => document.querySelector(sel);
+const ICON_NAMES = new Set([
+  'heart', 'sparkles', 'mail', 'gift', 'layers', 'shield', 'search', 'check-circle',
+  'download', 'eye', 'pencil', 'play', 'pause', 'trash', 'save', 'link',
+  'user-round', 'users', 'image', 'pen-line', 'share', 'calendar-days'
+]);
+function icon(name, extraClass) {
+  if (!ICON_NAMES.has(name)) throw new Error('Unknown icon: ' + name);
+  return '<svg class="icon' + (extraClass ? ' ' + extraClass : '') +
+    '" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>';
+}
 const REL = {
-  friend:  { label: 'বন্ধু',        emoji: '🤝', grad: 'linear-gradient(150deg,#f59e0b,#ec4899 60%,#8b5cf6)',
+  friend:  { label: 'বন্ধু',        grad: 'linear-gradient(150deg,#f59e0b,#ec4899 60%,#8b5cf6)',
              sign: 'তোমার বন্ধু', suggest: 'নতুন বছর তোমার জীবনে হাসি, সাফল্য আর অনেক মজার মুহূর্ত নিয়ে আসুক। বন্ধুত্বটা যেন আরও গভীর হয়। Happy New Year! 🎉' },
-  partner: { label: 'প্রিয় মানুষ', emoji: '💖', grad: 'linear-gradient(150deg,#ff2e7e,#c026d3 60%,#7c3aed)',
+  partner: { label: 'প্রিয় মানুষ', grad: 'linear-gradient(150deg,#ff2e7e,#c026d3 60%,#7c3aed)',
              sign: 'ভালোবাসাসহ', suggest: 'নতুন বছরের প্রতিটা দিন তোমার হাসিতে ভরে উঠুক। তুমি পাশে থাকলেই প্রতিটা বছরই আমার কাছে বিশেষ। Happy New Year, প্রিয়! 💖' },
-  parent:  { label: 'বাবা-মা',     emoji: '🙏', grad: 'linear-gradient(150deg,#d97706,#b45309 55%,#7c2d12)',
+  parent:  { label: 'বাবা-মা',     grad: 'linear-gradient(150deg,#d97706,#b45309 55%,#7c2d12)',
              sign: 'শ্রদ্ধা ও ভালোবাসাসহ', suggest: 'নতুন বছর আপনাদের সুস্থতা, শান্তি আর দীর্ঘ জীবন নিয়ে আসুক। আপনাদের আশীর্বাদই আমার সবচেয়ে বড় শক্তি। Happy New Year! 🙏' },
-  family:  { label: 'পরিবার',      emoji: '🏡', grad: 'linear-gradient(150deg,#059669,#0d9488 55%,#2563eb)',
+  family:  { label: 'পরিবার',      grad: 'linear-gradient(150deg,#059669,#0d9488 55%,#2563eb)',
              sign: 'ভালোবাসাসহ', suggest: 'নতুন বছর আমাদের পরিবারে সুখ, শান্তি আর একসাথে থাকার আনন্দ নিয়ে আসুক। Happy New Year! 🏡' },
-  sibling: { label: 'ভাই-বোন',    emoji: '🧡', grad: 'linear-gradient(150deg,#ea580c,#db2777 60%,#9333ea)',
+  sibling: { label: 'ভাই-বোন',    grad: 'linear-gradient(150deg,#ea580c,#db2777 60%,#9333ea)',
              sign: 'তোমার আপনজন', suggest: 'নতুন বছরে তোর সব স্বপ্ন পূরণ হোক, আর আমাদের খুনসুটি যেন কখনো শেষ না হয়। Happy New Year! 🧡' },
-  teacher: { label: 'শিক্ষক',      emoji: '📚', grad: 'linear-gradient(150deg,#2563eb,#7c3aed 60%,#db2777)',
+  teacher: { label: 'শিক্ষক',      grad: 'linear-gradient(150deg,#2563eb,#7c3aed 60%,#db2777)',
              sign: 'শ্রদ্ধাসহ', suggest: 'নতুন বছর আপনার সুস্থতা ও সাফল্য নিয়ে আসুক। আপনার শেখানো পথেই এগিয়ে যেতে চাই। Happy New Year! 📚' }
 };
 const REACTIONS = [
@@ -25,9 +35,9 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function toast(msg) {
+function toast(msg, iconName) {
   const t = $('#toast');
-  t.textContent = msg;
+  t.innerHTML = (iconName ? icon(iconName, 'toast-icon') : '') + '<span>' + esc(msg) + '</span>';
   t.classList.remove('hidden');
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
@@ -97,7 +107,7 @@ function wishLink(code) { return location.origin + '/wish/' + code; }
 (function countdown() {
   const now = new Date();
   const targetYear = (now.getMonth() === 0 && now.getDate() === 1) ? now.getFullYear() : now.getFullYear() + 1;
-  $('#year-badge').textContent = '🎆 ' + targetYear;
+  $('#year-badge').innerHTML = icon('calendar-days') + '<span>' + targetYear + '</span>';
   const target = new Date(targetYear, 0, 1, 0, 0, 0);
   const box = $('#countdown');
   function tick() {
@@ -127,6 +137,19 @@ function show(view) {
 }
 document.querySelectorAll('[data-nav]').forEach((el) =>
   el.addEventListener('click', () => { history.pushState({}, '', '/'); show(el.dataset.nav); }));
+
+const howDialog = $('#how-dialog');
+$('#how-open').addEventListener('click', () => howDialog.showModal());
+$('#how-close').addEventListener('click', () => howDialog.close());
+howDialog.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    howDialog.close();
+  }
+});
+howDialog.addEventListener('click', (event) => {
+  if (event.target === howDialog) howDialog.close();
+});
 
 /* ---------- photo compression ---------- */
 let photoDataUrl = null;
@@ -165,7 +188,7 @@ function cardHtml(card, withReactions) {
   const rel = REL[card.relationship] || REL.friend;
   const photo = card.photoUrl
     ? '<img class="photo" src="' + esc(card.photoUrl) + '" alt="">'
-    : '<div class="photo-fallback">' + rel.emoji + '</div>';
+    : '<div class="photo-fallback">' + icon('user-round', 'fallback-icon') + '</div>';
   const reactions = withReactions
     ? '<div class="reactions">' + REACTIONS.map((r) =>
         '<button class="react-btn" data-react="' + r.type + '" data-code="' + esc(card.code) + '" type="button">' +
@@ -173,10 +196,10 @@ function cardHtml(card, withReactions) {
     : '';
   return '<article class="wish-card">' +
     photo +
-    '<h2>Happy New Year, ' + esc(card.recipient) + '! 🎆</h2>' +
-    '<div class="rel">' + rel.emoji + ' ' + rel.label + 'ের জন্য বিশেষ উইশ</div>' +
+    '<h2>Happy New Year, ' + esc(card.recipient) + '! ' + icon('sparkles', 'heading-icon') + '</h2>' +
+    '<div class="rel">' + icon('users', 'rel-icon') + ' ' + rel.label + 'ের জন্য বিশেষ উইশ</div>' +
     '<p class="msg">' + esc(card.message) + '</p>' +
-    (card.sender ? '<div class="from">— ' + rel.sign + ', ' + esc(card.sender) + ' 💖</div>' : '') +
+    (card.sender ? '<div class="from">— ' + rel.sign + ', ' + esc(card.sender) + ' ' + icon('heart', 'signature-icon') + '</div>' : '') +
     reactions + '</article>';
 }
 function burst(x, y) {
@@ -251,27 +274,37 @@ async function downloadPng(card) {
       ctx.restore();
       ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,.8)';
       ctx.beginPath(); ctx.arc(cx, 300, 165, 0, 7); ctx.stroke();
-    } catch (_) { ctx.font = '190px sans-serif'; ctx.fillText(rel.emoji, cx, 365); }
+    } catch (_) { drawAvatarMark(ctx, cx, 300); }
   } else {
-    ctx.font = '190px sans-serif'; ctx.fillText(rel.emoji, cx, 365);
+    drawAvatarMark(ctx, cx, 300);
   }
   ctx.font = '800 76px "Baloo Da 2","Hind Siliguri",sans-serif';
   wrapText(ctx, 'Happy New Year, ' + card.recipient + '!', W - 150)
     .forEach((line, i) => ctx.fillText(line, cx, 575 + i * 88));
   ctx.font = '600 42px "Hind Siliguri",sans-serif';
-  ctx.fillText(rel.emoji + ' ' + rel.label + 'ের জন্য বিশেষ উইশ', cx, 800);
+  ctx.fillText(rel.label + 'ের জন্য বিশেষ উইশ', cx, 800);
   ctx.font = '500 46px "Hind Siliguri",sans-serif';
   wrapText(ctx, card.message, W - 190).slice(0, 6)
     .forEach((line, i) => ctx.fillText(line, cx, 895 + i * 66));
   if (card.sender) {
     ctx.font = '700 44px "Hind Siliguri",sans-serif';
-    ctx.fillText('— ' + rel.sign + ', ' + card.sender + ' 💖', cx, H - 90);
+    ctx.fillText('— ' + rel.sign + ', ' + card.sender, cx, H - 90);
   }
   const a = document.createElement('a');
   a.download = 'happy-new-year-' + card.recipient.replace(/[^\p{L}\p{N}]+/gu, '-') + '.png';
   a.href = c.toDataURL('image/png');
   a.click();
-  toast('✅ কার্ড ডাউনলোড হয়ে গেছে!');
+  toast('কার্ড ডাউনলোড হয়ে গেছে!', 'check-circle');
+}
+
+function drawAvatarMark(ctx, cx, cy) {
+  ctx.save();
+  ctx.strokeStyle = '#e7ca91';
+  ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(cx, cy, 165, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy - 40, 48, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy + 120, 88, Math.PI, 0); ctx.stroke();
+  ctx.restore();
 }
 
 /* ---------- create ---------- */
@@ -280,7 +313,7 @@ $('#create-form').addEventListener('submit', async (e) => {
   const err = $('#create-error');
   const btn = $('#create-submit');
   err.classList.add('hidden');
-  btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে... 💖';
+  btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে...';
   try {
     const data = await api('/api/cards', {
       method: 'POST',
@@ -297,7 +330,7 @@ $('#create-form').addEventListener('submit', async (e) => {
     const link = wishLink(data.card.code);
     const box = $('#create-result');
     box.classList.remove('hidden');
-    box.innerHTML = '<h3 style="text-align:center">🎉 কার্ড তৈরি! এখন link-টা পাঠিয়ে দাও</h3>' +
+    box.innerHTML = '<h3 class="result-title">' + icon('check-circle') + ' কার্ড তৈরি! এখন link-টা পাঠিয়ে দাও</h3>' +
       cardHtml(data.card, false) +
       '<div class="card-panel" style="margin-top:16px">' +
       '<label>গোপন wish link<div class="link-box"><input readonly value="' + esc(link) + '" id="result-link">' +
@@ -305,11 +338,11 @@ $('#create-form').addEventListener('submit', async (e) => {
       '<div style="text-align:center">' +
       '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent('🎁 তোমার জন্য একটা Happy New Year সারপ্রাইজ আছে! ' + link) + '">WhatsApp-এ পাঠাও</a>' +
-      '<button class="btn" id="result-download" type="button">⬇️ কার্ড ডাউনলোড করো</button>' +
+      '<button class="btn" id="result-download" type="button">' + icon('download') + ' কার্ড ডাউনলোড করো</button>' +
       '</div></div>';
     $('#copy-link').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(link); toast('✅ Link copy হয়ে গেছে!'); }
-      catch (_) { $('#result-link').select(); document.execCommand('copy'); toast('✅ Link copy হয়ে গেছে!'); }
+      try { await navigator.clipboard.writeText(link); toast('Link copy হয়ে গেছে!', 'check-circle'); }
+      catch (_) { $('#result-link').select(); document.execCommand('copy'); toast('Link copy হয়ে গেছে!', 'check-circle'); }
     });
     $('#result-download').addEventListener('click', () => downloadPng(data.card));
     box.scrollIntoView({ behavior: 'smooth' });
@@ -317,7 +350,7 @@ $('#create-form').addEventListener('submit', async (e) => {
     err.textContent = ex.message;
     err.classList.remove('hidden');
   } finally {
-    btn.disabled = false; btn.textContent = '💖 কার্ড তৈরি করো';
+    btn.disabled = false; btn.innerHTML = icon('heart') + ' কার্ড তৈরি করো';
   }
 });
 
@@ -328,7 +361,7 @@ async function loadMine() {
   try {
     const data = await api('/api/cards/mine', { headers: { 'x-creator-token': creatorToken() } });
     if (!data.cards.length) {
-      list.innerHTML = '<p class="muted">এখনো কোনো কার্ড বানাওনি। “কার্ড বানাও” থেকে প্রথমটা বানাও 💌</p>';
+      list.innerHTML = '<p class="muted">এখনো কোনো কার্ড বানাওনি। “কার্ড বানাও” থেকে প্রথমটা বানাও ' + icon('mail') + '</p>';
       return;
     }
     list.innerHTML = data.cards.map((card) => miniCard(card, false)).join('');
@@ -341,10 +374,10 @@ function miniCard(card, isAdmin) {
   const rel = REL[card.relationship] || REL.friend;
   const thumb = card.photoUrl
     ? '<img src="' + esc(card.photoUrl) + '" alt="">'
-    : '<div class="avatar-fallback">' + rel.emoji + '</div>';
+    : '<div class="avatar-fallback">' + icon('user-round', 'fallback-icon') + '</div>';
   return '<div class="mini-card" data-id="' + esc(card.id) + '">' +
     '<div class="row">' + thumb + '<div><h3>' + esc(card.recipient) + '</h3>' +
-    '<span class="tag">' + rel.emoji + ' ' + rel.label + '</span> ' +
+    '<span class="tag">' + icon('users') + ' ' + rel.label + '</span> ' +
     (card.disabled ? '<span class="tag off">বন্ধ আছে</span>' : '') +
     '<p>' + esc(card.message) + '</p>' +
     (card.sender ? '<p>— ' + esc(card.sender) + '</p>' : '') +
@@ -353,13 +386,13 @@ function miniCard(card, isAdmin) {
     '<div class="link-box"><input readonly value="' + esc(wishLink(card.code)) + '">' +
     '<button class="btn btn-small" data-act="copy" type="button">Copy link</button></div>' +
     '<div>' +
-    '<button class="btn btn-small" data-act="view" type="button">👀 দেখো</button>' +
-    '<button class="btn btn-small" data-act="download" type="button">⬇️ ডাউনলোড</button>' +
+    '<button class="btn btn-small" data-act="view" type="button">' + icon('eye') + ' দেখো</button>' +
+    '<button class="btn btn-small" data-act="download" type="button">' + icon('download') + ' ডাউনলোড</button>' +
     (isAdmin
-      ? '<button class="btn btn-small" data-act="edit" type="button">✏️ বদলাও</button>' +
-        '<button class="btn btn-small" data-act="toggle" type="button">' + (card.disabled ? '▶️ চালু করো' : '⏸️ বন্ধ করো') + '</button>'
+      ? '<button class="btn btn-small" data-act="edit" type="button">' + icon('pencil') + ' বদলাও</button>' +
+        '<button class="btn btn-small" data-act="toggle" type="button">' + (card.disabled ? icon('play') + ' চালু করো' : icon('pause') + ' বন্ধ করো') + '</button>'
       : '') +
-    '<button class="btn btn-small btn-danger" data-act="delete" type="button">🗑️ মোছো</button>' +
+    '<button class="btn btn-small btn-danger" data-act="delete" type="button">' + icon('trash') + ' মোছো</button>' +
     '</div></div>';
 }
 function bindMiniActions(container, cards, isAdmin) {
@@ -371,7 +404,7 @@ function bindMiniActions(container, cards, isAdmin) {
         try {
           if (act === 'copy') {
             await navigator.clipboard.writeText(wishLink(card.code));
-            toast('✅ Link copy হয়ে গেছে!');
+            toast('Link copy হয়ে গেছে!', 'check-circle');
           } else if (act === 'view') {
             openGift(card);
           } else if (act === 'download') {
@@ -381,7 +414,7 @@ function bindMiniActions(container, cards, isAdmin) {
             if (isAdmin) await api('/api/admin/cards/' + card.id, { method: 'DELETE' });
             else await api('/api/cards/by-id/' + card.id, {
               method: 'DELETE', headers: { 'x-creator-token': creatorToken() } });
-            toast('🗑️ কার্ড মোছা হয়েছে');
+            toast('কার্ড মোছা হয়েছে', 'check-circle');
             isAdmin ? loadAdmin() : loadMine();
           } else if (act === 'toggle') {
             await api('/api/admin/cards/' + card.id, {
@@ -410,15 +443,15 @@ function openGift(card) {
   show('card');
   const wrap = $('#gift-wrap');
   wrap.innerHTML = '<div class="gift">' +
-    '<p class="muted">🎁 তোমার জন্য একটা সারপ্রাইজ আছে, ' + esc(card.recipient) + '!</p>' +
-    '<button class="gift-box" id="gift-box" type="button" aria-label="Gift খোলো">🎁</button>' +
-    '<p>Gift-টায় tap করো 💖</p></div>';
+    '<p class="muted">' + icon('gift') + ' তোমার জন্য একটা সারপ্রাইজ আছে, ' + esc(card.recipient) + '!</p>' +
+    '<button class="gift-box" id="gift-box" type="button" aria-label="Gift খোলো">' + icon('gift') + '</button>' +
+    '<p>Gift-টায় tap করো ' + icon('heart') + '</p></div>';
   $('#gift-box').addEventListener('click', (e) => {
     burst(e.clientX, e.clientY);
     wrap.innerHTML = cardHtml(card, true) +
       '<div class="card-actions">' +
-      '<button class="btn btn-primary" id="card-download" type="button">⬇️ কার্ড ডাউনলোড করো</button>' +
-      '<button class="btn" id="make-own" type="button">💌 আমিও কার্ড বানাই</button></div>';
+      '<button class="btn btn-primary" id="card-download" type="button">' + icon('download') + ' কার্ড ডাউনলোড করো</button>' +
+      '<button class="btn" id="make-own" type="button">' + icon('mail') + ' আমিও কার্ড বানাই</button></div>';
     $('#card-download').addEventListener('click', () => downloadPng(card));
     $('#make-own').addEventListener('click', () => { history.pushState({}, '', '/'); show('create'); });
   });
@@ -480,7 +513,7 @@ async function loadAdmin() {
 function showAdminEdit(card) {
   const box = $('#admin-edit');
   box.classList.remove('hidden');
-  box.innerHTML = '<h3>✏️ কার্ড বদলাও</h3>' +
+  box.innerHTML = '<h3>' + icon('pencil') + ' কার্ড বদলাও</h3>' +
     '<label>নাম<input id="ae-recipient" maxlength="60" value="' + esc(card.recipient) + '"></label>' +
     '<label>সম্পর্ক<select id="ae-relationship">' +
       Object.entries(REL).map(([k, v]) =>
@@ -488,7 +521,7 @@ function showAdminEdit(card) {
     '</select></label>' +
     '<label>বার্তা<textarea id="ae-message" rows="3" maxlength="600">' + esc(card.message) + '</textarea></label>' +
     '<label>প্রেরক<input id="ae-sender" maxlength="60" value="' + esc(card.sender) + '"></label>' +
-    '<div><button class="btn btn-primary" id="ae-save" type="button">💾 Save করো</button>' +
+    '<div><button class="btn btn-primary" id="ae-save" type="button">' + icon('save') + ' Save করো</button>' +
     '<button class="btn" id="ae-cancel" type="button">বাদ দাও</button></div>';
   box.scrollIntoView({ behavior: 'smooth' });
   $('#ae-cancel').addEventListener('click', () => box.classList.add('hidden'));
@@ -504,7 +537,7 @@ function showAdminEdit(card) {
         })
       });
       box.classList.add('hidden');
-      toast('✅ কার্ড বদলানো হয়েছে');
+      toast('কার্ড বদলানো হয়েছে', 'check-circle');
       loadAdmin();
     } catch (ex) { toast(ex.message); }
   });
