@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year Wish Cards 💖</title>
+<meta name="description" content="কাছের মানুষের জন্য মিষ্টি Happy New Year উইশ কার্ড বানাও আর পাঠাও।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<canvas id="hearts-canvas" aria-hidden="true"></canvas>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <button class="brand" data-nav="home" type="button">💖 Wish Cards</button>
+  <span class="year-badge" id="year-badge"></span>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-emoji" aria-hidden="true">🎆💖🎇</div>
+      <h1>Happy New Year!</h1>
+      <p class="hero-sub">কাছের মানুষের জন্য নাম, ছবি আর মিষ্টি বার্তা দিয়ে<br>একটা সুন্দর উইশ কার্ড বানাও, তারপর পাঠিয়ে দাও।</p>
+      <div class="countdown" id="countdown" aria-label="নতুন বছরের countdown"></div>
+      <button class="btn btn-primary btn-big" data-nav="create" type="button">💌 কার্ড বানাও</button>
+      <button class="btn btn-ghost" data-nav="open" type="button">🎁 উইশ খোলো</button>
+    </div>
+    <div class="how">
+      <div class="how-step"><span>1️⃣</span><p>নাম, ছবি আর সম্পর্ক বেছে নাও</p></div>
+      <div class="how-step"><span>2️⃣</span><p>মিষ্টি বার্তা লেখো, preview দেখো</p></div>
+      <div class="how-step"><span>3️⃣</span><p>link পাঠাও </p></div>
+    </div>
+  </section>
+
+  <!-- CREATE -->
+  <section class="view hidden" id="view-create">
+    <h2 class="view-title">💌 কার্ড বানাও</h2>
+    <form id="create-form" class="card-panel" autocomplete="off">
+      <label>যাকে পাঠাবে তার নাম *
+        <input id="f-recipient" type="text" maxlength="60" placeholder="যেমন: প্রিয় বন্ধু" required>
+      </label>
+      <label>সম্পর্ক *
+        <select id="f-relationship">
+          <option value="friend">বন্ধু</option>
+          <option value="partner">প্রিয় মানুষ</option>
+          <option value="parent">বাবা-মা</option>
+          <option value="family">পরিবার</option>
+          <option value="sibling">ভাই-বোন</option>
+          <option value="teacher">শিক্ষক</option>
+        </select>
+      </label>
+      <label>তার ছবি
+        <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="photo-row hidden" id="photo-row">
+        <img id="photo-preview" alt="ছবির preview">
+        <div>
+          <p class="ok-text">✅ ছবি তৈরি — কার্ড বানালে server-এ save থাকবে</p>
+          <button class="btn btn-small btn-ghost" id="photo-remove" type="button">ছবি বাদ দাও</button>
+        </div>
+      </div>
+      <label>মিষ্টি বার্তা *
+        <textarea id="f-message" rows="4" maxlength="600" placeholder="নতুন বছরের শুভেচ্ছা লেখো..." required></textarea>
+      </label>
+      <button class="btn btn-small btn-ghost" id="suggest-btn" type="button">✨ একটা সুন্দর বার্তা সাজিয়ে দাও</button>
+      <label>তোমার নাম
+        <input id="f-sender" type="text" maxlength="60" placeholder="যেমন: তোমার বন্ধু">
+      </label>
+      <p class="error-text hidden" id="create-error"></p>
+      <button class="btn btn-primary btn-big" id="create-submit" type="submit">💖 কার্ড তৈরি করো</button>
+    </form>
+    <div id="create-result" class="hidden"></div>
+  </section>
+
+  <!-- MY CARDS -->
+  <section class="view hidden" id="view-my">
+    <h2 class="view-title">🗂️ আমার কার্ড</h2>
+    <p class="muted">এই browser থেকে বানানো কার্ডগুলো এখানে থাকবে।</p>
+    <div id="my-list" class="card-list"></div>
+  </section>
+
+  <!-- OPEN WISH -->
+  <section class="view hidden" id="view-open">
+    <h2 class="view-title">🎁 উইশ খোলো</h2>
+    <form id="open-form" class="card-panel">
+      <label>তোমার গোপন wish code বা link বসাও
+        <input id="open-input" type="text" placeholder="code অথবা পুরো link">
+      </label>
+      <p class="error-text hidden" id="open-error"></p>
+      <button class="btn btn-primary btn-big" type="submit">🎁 খুলে দেখো</button>
+    </form>
+  </section>
+
+  <!-- CARD / GIFT -->
+  <section class="view hidden" id="view-card">
+    <div id="gift-wrap"></div>
+  </section>
+
+  <!-- ADMIN (hidden route only) -->
+  <section class="view hidden" id="view-admin">
+    <h2 class="view-title">🔐 Admin Panel</h2>
+    <form id="admin-login" class="card-panel">
+      <label>Admin password
+        <input id="admin-password" type="password" autocomplete="current-password" placeholder="Password দাও">
+      </label>
+      <p class="error-text hidden" id="admin-error"></p>
+      <button class="btn btn-primary btn-big" type="submit">ঢুকো</button>
+    </form>
+    <div id="admin-panel" class="hidden">
+      <div class="admin-tools">
+        <input id="admin-search" type="search" placeholder="🔍 নাম, বার্তা বা code খুঁজো">
+        <button class="btn btn-small btn-ghost" id="admin-logout" type="button">Logout</button>
+      </div>
+      <p class="muted" id="admin-stats"></p>
+      <div id="admin-edit" class="card-panel hidden"></div>
+      <div id="admin-list" class="card-list"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="প্রধান navigation">
+  <button data-nav="home" type="button"><span>🏠</span>হোম</button>
+  <button data-nav="create" type="button"><span>💌</span>কার্ড বানাও</button>
+  <button data-nav="my" type="button"><span>🗂️</span>আমার কার্ড</button>
+  <button data-nav="open" type="button"><span>🎁</span>উইশ খোলো</button>
+</nav>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>
